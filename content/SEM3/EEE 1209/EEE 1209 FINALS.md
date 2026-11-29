@@ -5,13 +5,19 @@
 ## Resources
 - BOOK: [[Fundamentals of Electric Circuits.pdf]]
 ## Class Test
-Class Test 1:
+Class Test 2:
 > Date: 18 November 2026
 > Time: 12pm - 1:30pm
 > Topics: 
 > 1) Wye-Delta Transformation
 > 2) Source Transformation
 > (Only Math)
+
+Class Test 3:
+> Date: 1 December
+> Topics:
+> 1) Thevenin's Theorem (both Independent and Dependent Source maths will come on the test.)
+> 2) Norton's Theorem
 ## Assignments
 None
 # Course Teacher
