@@ -41,9 +41,9 @@ configuration:
         gray: "#646464"
         darkgray: "#d4d4d4"
         dark: "#ebebec"
-        secondary: "#ffa131"
-        tertiary: "#d58238"
-        highlight: "#ffbc5c42"
+        secondary: "#a7c7e7"
+        tertiary: "#7ba3cc"
+        highlight: "#a7c7e742"
         textHighlight: "#b3aa0288"
 plugins:
   - source: "@quartz-community/created-modified-date"
