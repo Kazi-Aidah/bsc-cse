@@ -40,8 +40,11 @@ Class Test 3:
 > 2) Norton's Theorem
 
 ![[EEE 1209 CT3.jpg]]
-# Course Teacher
-Zakia Sultana Simin
+## Course Teacher
+[Zakia Sultana Simin](https://primeuniversity.ac.bd/faculty/5905)
 Lecturer, Dept. of EEE
-WhatsApp: +8801759483124
+%%WhatsApp: +8801759483124
 Phone: +8801615039127
+%%
+
+Contact CR [[Kazi Aidah Haque]] for any queries.
