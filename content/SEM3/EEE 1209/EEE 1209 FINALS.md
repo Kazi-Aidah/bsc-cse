@@ -1,16 +1,16 @@
 
 **Course Title:** Circuit Analysis
-## Class Notes
+## ==Class Notes==
 [[EEE 1209 ClassNotes FINALS]]
 ## Resources
 - BOOK: [[Fundamentals of Electric Circuits.pdf]]
-## Finals Suggestions
+## ==Finals Suggestions==
 Math Problem Suggestions:
 1. Thevenin's Theorem (dependent sources)
 2. Norton's Theorem (dependent sources)
 3. Maximum Power Transfer Theorem (+ RL, RC)
 4. Phasor Quantities
-## Assignment (10 marks)
+## ==Assignment (10 marks)==
 - **Will be given on:** 03.12.26
 - **Pre-prep:** Download **==Proteus 8 Pro==** (Software)
 - **Format:** Digitally typed report with screenshots (a demo will be provided)
@@ -19,7 +19,7 @@ Math Problem Suggestions:
   * Submit late, but before 10 December: **2 marks will be deducted**
   * Submit after 10 December: **5 marks will be deducted**
 
-## Class Test
+## Class Tests (3)
 Class Test 1:
 ![[EEE 1209 CT2.jpg]]
 
@@ -40,9 +40,6 @@ Class Test 3:
 > 2) Norton's Theorem
 
 ![[EEE 1209 CT3.jpg]]
-
-## Assignments
-None
 # Course Teacher
 Zakia Sultana Simin
 Lecturer, Dept. of EEE

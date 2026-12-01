@@ -5,6 +5,8 @@
 ## Suggestions
 - Ch1 21, 22, 24, 25, 29, 59, 60, 61, 62
 - Ch2 6, 7, 8, 10, 12\*, 13, 16
+- Ch3 1, 2, 3, 4, 5, 6, 12
+- Ch4 3, 4, 6, 10, 12
 ## Syllabus
 - Ch1 Vectors & Scalars
 - Ch2 The Dot & Cross Product
