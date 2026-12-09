@@ -7,17 +7,17 @@
 - Ch2 6, 7, 8, 10, 12\*, 13, 16
 - Ch3 1, 2, 3, 4, 5, 6, 12
 - Ch4 3, 4, 6, 10, 12
+- Ch5 1, 6, 7, 8
 ## Syllabus
 - Ch1 Vectors & Scalars
 - Ch2 The Dot & Cross Product
 - Ch3 Vector Differentiation
 - Ch4 Gradient, Divergence, and Curl
 - Ch5 Vector Integration
-- Ch6 Divergence Theorem, Stokes' Theorem and related Integral Theorems
 ## All Given Resources
 1. Book [[Vector Analysis Schaum.pdf]]
 ## Assignments
-- Do the related maths/supplementary from suggestions on A4 paper.
+- Do the related maths/supplementary from suggestions on A4 paper. [[MAT 1207 Assigment|Need List?]]
 
 ## Course Teacher
 Md. R. Rahman
