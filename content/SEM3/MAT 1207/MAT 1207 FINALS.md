@@ -22,4 +22,4 @@
 ## Course Teacher
 Md. R. Rahman
 Assistant Professor, Dept. of CSE
-01746678236
+Contact CR [[Kazi Aidah Haque]] for any queries.

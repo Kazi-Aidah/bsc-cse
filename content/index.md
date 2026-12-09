@@ -1,8 +1,10 @@
 ---
 title: 3rd Semester Finals
 ---
-Check [[3rd Semester Midterms]] for any Midterms Related Info.
-**NOTES:** Look out for EEE Class Test on 12th November.
+> Check [[3rd Semester Midterms]] for any Midterms Related Info.
+> **NOTES:** Look out for EEE Class Test on 12th November.
+
+> Last Updated: ==🔴09 December 2026==
 # Courses
 Click on a course to access its syllabus, assignments, and class notes.
 - **[[MAT 1207 FINALS|MAT 1207]] - Coordinate Geometry & Vector Analysis**

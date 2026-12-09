@@ -61,3 +61,22 @@
 ![[EEE 24Nov26 ClassNotes_17.jpg]]
 ![[EEE 24Nov26 ClassNotes_18.jpg]]
 ![[EEE 24Nov26 ClassNotes_19.jpg]]
+
+# 02 December 2026
+![[EEE 1209 2Dec26 ClassNotes_01.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_02.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_03.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_04.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_05.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_06.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_07.jpg]]
+![[EEE 1209 2Dec26 ClassNotes_08.jpg]]
+
+# 08 December 2026
+![[EEE 1209 8Dec26 ClassNotes_01.jpg]]
+![[EEE 1209 8Dec26 ClassNotes_02.jpg]]
+![[EEE 1209 8Dec26 ClassNotes_03.jpg]]
+![[EEE 1209 8Dec26 ClassNotes_04.jpg]]
+![[EEE 1209 8Dec26 ClassNotes_05.jpg]]
+![[EEE 1209 8Dec26 ClassNotes_06.jpg]]
+
