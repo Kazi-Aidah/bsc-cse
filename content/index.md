@@ -2,7 +2,7 @@
 title: 3rd Semester Finals
 ---
 > Check [[3rd Semester Midterms]] for any Midterms Related Info.
-> **NOTES:** Look out for EEE Class Test on 12th November.
+> **NOTES:** Look out for [[CSE 1212|CSE Lab Finals]] on 10 December!
 
 > Last Updated: ==🔴09 December 2026==
 # Courses
