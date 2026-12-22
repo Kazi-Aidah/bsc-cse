@@ -1,4 +1,4 @@
-Last Updated: ==🔴09 December 2026==
+Last Updated: ==🔴22 December 2026==
 
 **Course Title:** Circuit Analysis
 ## ==Class Notes==
@@ -25,14 +25,14 @@ Last Updated: ==🔴09 December 2026==
 - Thevenin (Dependent & Independent Sources)
 - Norton (Dependent & Independent Sources)
 - Convert Norton to Thevenin then use Maximum Power Transfer
+- R<sub>C</sub>/R<sub>L</sub>, time constant or v(t)
 
 ## ==Assignment (10 marks)==
-- **Pre-prep:** Download **==Proteus 8 Pro==** (Software)
-- **Format:** Digitally typed report with screenshots (a demo will be provided)
-- **Deadline:** 21 December 26, by 12 PM, submit Print to CR ([[Kazi Aidah Haque]])
-* **Late submission:**
-  * Submit late, but before 10 December: **2 marks will be deducted**
-  * Submit after 10 December: **5 marks will be deducted**
+- **Topic:** Thevenin's Theorem
+- **Deadline:** 28 December 26, by 12 PM, submit exported PDF to CR ([[Kazi Aidah Haque]])
+- **Format:** Digitally typed report with screenshots
+- **INSTRUCTIONS & DEMO:** [Link](https://drive.google.com/drive/folders/1fS3O3EnF4SPQSt0CJiCahz6YQTANXjZ2?usp=drive_link)
+- Video to help you: [Link](https://youtu.be/hby34sSEoQM?si=s1DxAmRm15PUNtXi)
 
 ## Class Tests (3)
 Class Test 1:
