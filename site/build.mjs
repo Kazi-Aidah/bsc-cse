@@ -260,30 +260,40 @@ function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   return `<ul class="page-list">${items}</ul>`;
 }
 
-function semesterDisplayName(folderRel) {
-  return folderRel
-    .split("/")
-    .filter(Boolean)
-    .map((part) => {
-      const year = part.match(/^year[-\s]*(\d+)$/i);
-      return year ? `Year ${year[1]}` : part;
-    })
-    .join(" · ");
+function getOngoingTarget(pages) {
+  const allSemesters =
+    pages.find((p) => p.relNoExt.toLowerCase() === "all semesters") ||
+    pages.find((p) => p.title.toLowerCase() === "all semesters");
+  if (!allSemesters) return null;
+  const explicit =
+    allSemesters.frontmatter.current_semester ?? allSemesters.frontmatter.currentSemester;
+  if (explicit) return String(explicit).trim();
+  const bold = allSemesters.body.match(
+    /\*\*\s*\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]\s*\*\*/,
+  );
+  return bold ? bold[1].trim() : null;
 }
 
-function renderCurrentSemesterSection(page, allPages, env) {
-  const raw = page.frontmatter.current_semester ?? page.frontmatter.currentSemester;
-  if (!raw) return "";
-  const target = String(raw).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
-  const folder = allPages.find(
-    (p) => p.kind === "folder" && p.relNoExt.toLowerCase() === target.toLowerCase(),
-  );
-  if (!folder) {
-    env.warnings.add(`current semester folder: ${raw}`);
-    return "";
-  }
+function selectCurrentSemesterIndex(pages, folderDirs) {
+  if (pages.some((p) => p.outPath.toLowerCase() === "index.html")) return null;
+  const target = getOngoingTarget(pages);
+  if (!target) return null;
+  const clean = String(target).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
+  const lower = clean.toLowerCase();
+  const dirs = [...folderDirs];
+  const folderDir =
+    dirs.find((d) => d.toLowerCase() === lower) ||
+    dirs
+      .filter((d) => posix.basename(d).toLowerCase() === lower)
+      .sort((a, b) => a.split("/").length - b.split("/").length)[0];
+  if (!folderDir) return null;
 
-  const notes = allPages.filter((p) => p.kind === "note" && p.dir === folder.relNoExt);
+  const notes = pages.filter(
+    (p) =>
+      p.kind === "note" &&
+      p.dir.toLowerCase() === folderDir.toLowerCase() &&
+      !p.hiddenFromLists,
+  );
   const finals = notes.find(
     (p) => /\bfinals?\b/i.test(p.title) || /\bfinals?\b/i.test(p.base),
   );
@@ -291,42 +301,11 @@ function renderCurrentSemesterSection(page, allPages, env) {
     (p) =>
       /\bmidterms?\b|\bmid\b/i.test(p.title) || /\bmidterms?\b|\bmid\b/i.test(p.base),
   );
-  const chosen = finals || midterms;
-  const semesterLabel = semesterDisplayName(folder.relNoExt);
-  const folderHref = relativeHref(page.outPath, folder.outPath);
-  const noteLinks = [finals, midterms].filter(Boolean);
-  const switcher = noteLinks.length
-    ? `<nav class="current-semester__notes" aria-label="${escapeHtml(semesterLabel)} exam notes">${noteLinks
-        .map((note) => {
-          const active = note === chosen;
-          const href = relativeHref(page.outPath, note.outPath);
-          return `<a class="current-semester__note${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="true"' : ""}>${escapeHtml(note.title)}</a>`;
-        })
-        .join("")}</nav>`
-    : "";
-  const header = `<div class="current-semester__top"><div class="current-semester__heading"><p class="current-semester__eyebrow">${escapeHtml(semesterLabel)}</p><h2 id="current-semester-title" class="current-semester__title">Current Semester</h2></div>${switcher}</div>`;
-
-  if (!chosen) {
-    return `<section class="current-semester" aria-labelledby="current-semester-title">${header}<p>No Finals or Midterms note has been added for this semester yet. <a href="${folderHref}">Open ${escapeHtml(semesterLabel)} folder</a></p></section>`;
-  }
-
-  const contentHtml = renderMarkdown(md, chosen.body, env);
-  const folderLink = `<p class="current-semester__folder-link"><a href="${folderHref}">Open ${escapeHtml(semesterLabel)} folder →</a></p>`;
-  return `<section class="current-semester" aria-labelledby="current-semester-title">${header}<div class="current-semester__content">${contentHtml}</div>${folderLink}</section>`;
-}
-
-function injectCurrentSemester(html, page, allPages, env) {
-  const section = renderCurrentSemesterSection(page, allPages, env);
-  if (!section) return html;
-  const allSemesters = html.match(/<h1[^>]*id="all-semesters"[^>]*>/i);
-  if (allSemesters) {
-    return html.replace(allSemesters[0], `${section}\n<hr>\n${allSemesters[0]}`);
-  }
-  const firstHr = html.match(/<hr\s*\/?>/i);
-  if (firstHr) {
-    return html.replace(firstHr[0], `${firstHr[0]}\n${section}\n<hr>`);
-  }
-  return `${html}\n${section}`;
+  const chosen = finals || midterms || (notes.length === 1 ? notes[0] : null);
+  if (!chosen) return null;
+  chosen.outPath = "index.html";
+  chosen.isCurrentIndex = true;
+  return chosen;
 }
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
@@ -334,18 +313,27 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');i
 function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath }) {
   const classes = page.classes.join(" ");
   const isHome = page.outPath === "index.html";
+  const isHomepageStyle = isHome && page.classes.includes("homepage");
   const homeHref = relativeHref(page.outPath, "index.html");
   const cssHref = `${relativeHref(page.outPath, "static/site.css")}?v=${ASSET_VERSION}`;
   const scriptHref = `${relativeHref(page.outPath, "static/theme.js")}?v=${ASSET_VERSION}`;
   const faviconHref = `${relativeHref(page.outPath, "static/favicon.svg")}?v=${ASSET_VERSION}`;
-  const documentTitle = isHome
+  const documentTitle = isHomepageStyle
     ? config.siteTitle
     : `${page.title} · ${config.siteTitle}`;
   const description = (page.frontmatter && page.frontmatter.description) || config.siteDescription;
-  const bodyClasses = [classes, isHome ? "is-homepage" : "is-note-page"].filter(Boolean).join(" ");
+  const bodyClasses = [
+    classes,
+    isHome ? (isHomepageStyle ? "is-homepage" : "is-index-page") : "is-note-page",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const showFolderTitle = !isHome && page.kind === "folder" && !page.classes.includes("no-title");
   const showNoteTitle =
-    !isHome && page.kind === "note" && !page.frontmatter.hideTitle && !page.classes.includes("no-title");
+    page.kind === "note" &&
+    !isHomepageStyle &&
+    !page.frontmatter.hideTitle &&
+    !page.classes.includes("no-title");
   const titleHtml =
     showFolderTitle || showNoteTitle
       ? `<h1 class="article-title">${escapeHtml(page.title)}</h1>`
@@ -380,7 +368,7 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
       </button>
     </div>
   </header>
-  <main id="main" class="site-main${isHome ? " site-main--home" : ""}" tabindex="-1">
+  <main id="main" class="site-main${isHomepageStyle ? " site-main--home" : ""}" tabindex="-1">
     ${isHome ? "" : renderBreadcrumbs(crumbs)}
     <article class="markdown ${escapeHtml(classes)}">
       ${titleHtml}
@@ -456,10 +444,7 @@ async function build() {
     page.title = titleFromPage(page);
   }
 
-  // Existing output paths (to avoid clashing folder pages)
-  const usedOutPaths = new Set(pages.map((p) => p.outPath));
-
-  // Generate folder index pages for every ancestor directory of a page.
+  // Ancestor directories that have content (used for folder pages + ongoing detection)
   const folderDirs = new Set();
   for (const page of pages) {
     const parts = page.relNoExt.split("/");
@@ -468,6 +453,13 @@ async function build() {
       folderDirs.add(dirParts.slice(0, i).join("/"));
     }
   }
+
+  // The semester marked as ongoing (bold wikilink in All Semesters.md) becomes the index.
+  selectCurrentSemesterIndex(pages, folderDirs);
+
+  // Existing output paths (to avoid clashing folder pages)
+  const usedOutPaths = new Set(pages.map((p) => p.outPath));
+
   const folders = [];
   for (const dir of [...folderDirs].sort()) {
     const outPath = `${dir}/index.html`;
@@ -601,9 +593,6 @@ async function build() {
       contentHtml = folderListingHtml(page, allPages, pagesByOutPath);
     } else {
       contentHtml = renderMarkdown(md, page.body, env);
-      if (page.outPath === "index.html") {
-        contentHtml = injectCurrentSemester(contentHtml, page, allPages, env);
-      }
     }
     const crumbs = breadcrumbsFor(page, pagesByOutPath);
     const html = renderDocument({

@@ -37,35 +37,23 @@ Everything is plain Obsidian markdown:
   `cssclass` / `cssclasses`
 - `PERSONAL/` is never published (not copied into this folder).
 
-### Homepage
+### Homepage / ongoing semester
 
-`index.md` is the homepage. Its frontmatter sets the CSS class and the
-current semester shown above “All Semesters”:
+The homepage (`index.html`) is the **ongoing semester's** `Finals` note if one
+exists, otherwise its `Midterms` note. Set the ongoing semester with the bold
+wikilink in `All Semesters.md`, e.g.:
 
-```yaml
----
-cssclass: homepage
-aliases:
-  - All Semesters
-current_semester: "YEAR-1/Semester 3"
----
+```markdown
+**[[Semester 4]]**
 ```
 
-The build renders that folder's `Finals` note if one exists, otherwise its
-`Midterms` note, directly on the homepage with quick links to both. Update
-`current_semester` in Obsidian when a new semester starts.
+The build resolves that semester folder, picks its `Finals` note first and
+falls back to `Midterms`, and serves that note as the index page. `All
+Semesters` is a separate normal page (not a grid); its bold entry gets the
+`ONGOING` pill.
 
-The design styling is scoped to `.homepage`, so ordinary notes keep normal
-markdown rendering. On the homepage:
-
-- `# Hello!` renders in **Cause** display type and the paragraph after it is
-  the subtitle.
-- `***` is the divider.
-- Each `[[wikilink]]` becomes a rounded semester card.
-- A **bold wikilink** — `**[[Semester 1]]**` — gets the red outline and the
-  `ONGOING` pill automatically (CSS `::after`).
-- `aliases: [All Semesters]` makes existing `[[All Semesters]]` links across
-  the vault resolve to the homepage.
+If a root `index.md` exists, it still takes precedence as the homepage and can
+use `cssclass: homepage` for the original designed landing-page styling.
 
 ### Design tokens
 

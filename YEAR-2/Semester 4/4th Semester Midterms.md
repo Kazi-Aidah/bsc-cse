@@ -1,5 +1,5 @@
 > Check [[All Semesters]] for all semesters related info.
-> Last Updated: ==30 December 2026==
+> Last Updated: ==31 December 2026==
 # Courses
 Click on a course to access its syllabus, assignments, and class notes.
 - [[CSE 2101]] - Object Oriented Programming II (Java)
