@@ -586,11 +586,18 @@ body.is-note-page .breadcrumbs {
 .markdown ol {
   margin: 0 0 1em;
   padding-left: 0;
+  list-style-position: inside;
 }
 
 .markdown li {
   margin: 0.25em 0;
-  padding-left: 0.15em;
+  padding-left: 0;
+}
+
+.markdown blockquote ul,
+.markdown blockquote ol {
+  margin-left: 0;
+  padding-left: 0;
 }
 
 .markdown li::marker {
@@ -605,6 +612,7 @@ body.is-note-page .breadcrumbs {
 .markdown li > ol {
   margin-top: 0.25em;
   margin-bottom: 0.25em;
+  padding-left: 1.25em;
 }
 
 .markdown blockquote {
