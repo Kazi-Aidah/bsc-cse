@@ -2,6 +2,7 @@
 cssclass: homepage
 aliases:
   - All Semesters
+current_semester: "YEAR-1/Semester 3"
 ---
 
 # Hello!

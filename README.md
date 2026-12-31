@@ -39,15 +39,21 @@ Everything is plain Obsidian markdown:
 
 ### Homepage
 
-`index.md` is the homepage. Its frontmatter sets the CSS class:
+`index.md` is the homepage. Its frontmatter sets the CSS class and the
+current semester shown above “All Semesters”:
 
 ```yaml
 ---
 cssclass: homepage
 aliases:
   - All Semesters
+current_semester: "YEAR-1/Semester 3"
 ---
 ```
+
+The build renders that folder's `Finals` note if one exists, otherwise its
+`Midterms` note, directly on the homepage with quick links to both. Update
+`current_semester` in Obsidian when a new semester starts.
 
 The design styling is scoped to `.homepage`, so ordinary notes keep normal
 markdown rendering. On the homepage:

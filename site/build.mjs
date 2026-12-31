@@ -260,6 +260,75 @@ function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   return `<ul class="page-list">${items}</ul>`;
 }
 
+function semesterDisplayName(folderRel) {
+  return folderRel
+    .split("/")
+    .filter(Boolean)
+    .map((part) => {
+      const year = part.match(/^year[-\s]*(\d+)$/i);
+      return year ? `Year ${year[1]}` : part;
+    })
+    .join(" · ");
+}
+
+function renderCurrentSemesterSection(page, allPages, env) {
+  const raw = page.frontmatter.current_semester ?? page.frontmatter.currentSemester;
+  if (!raw) return "";
+  const target = String(raw).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
+  const folder = allPages.find(
+    (p) => p.kind === "folder" && p.relNoExt.toLowerCase() === target.toLowerCase(),
+  );
+  if (!folder) {
+    env.warnings.add(`current semester folder: ${raw}`);
+    return "";
+  }
+
+  const notes = allPages.filter((p) => p.kind === "note" && p.dir === folder.relNoExt);
+  const finals = notes.find(
+    (p) => /\bfinals?\b/i.test(p.title) || /\bfinals?\b/i.test(p.base),
+  );
+  const midterms = notes.find(
+    (p) =>
+      /\bmidterms?\b|\bmid\b/i.test(p.title) || /\bmidterms?\b|\bmid\b/i.test(p.base),
+  );
+  const chosen = finals || midterms;
+  const semesterLabel = semesterDisplayName(folder.relNoExt);
+  const folderHref = relativeHref(page.outPath, folder.outPath);
+  const noteLinks = [finals, midterms].filter(Boolean);
+  const switcher = noteLinks.length
+    ? `<nav class="current-semester__notes" aria-label="${escapeHtml(semesterLabel)} exam notes">${noteLinks
+        .map((note) => {
+          const active = note === chosen;
+          const href = relativeHref(page.outPath, note.outPath);
+          return `<a class="current-semester__note${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="true"' : ""}>${escapeHtml(note.title)}</a>`;
+        })
+        .join("")}</nav>`
+    : "";
+  const header = `<div class="current-semester__top"><div class="current-semester__heading"><p class="current-semester__eyebrow">${escapeHtml(semesterLabel)}</p><h2 id="current-semester-title" class="current-semester__title">Current Semester</h2></div>${switcher}</div>`;
+
+  if (!chosen) {
+    return `<section class="current-semester" aria-labelledby="current-semester-title">${header}<p>No Finals or Midterms note has been added for this semester yet. <a href="${folderHref}">Open ${escapeHtml(semesterLabel)} folder</a></p></section>`;
+  }
+
+  const contentHtml = renderMarkdown(md, chosen.body, env);
+  const folderLink = `<p class="current-semester__folder-link"><a href="${folderHref}">Open ${escapeHtml(semesterLabel)} folder →</a></p>`;
+  return `<section class="current-semester" aria-labelledby="current-semester-title">${header}<div class="current-semester__content">${contentHtml}</div>${folderLink}</section>`;
+}
+
+function injectCurrentSemester(html, page, allPages, env) {
+  const section = renderCurrentSemesterSection(page, allPages, env);
+  if (!section) return html;
+  const allSemesters = html.match(/<h1[^>]*id="all-semesters"[^>]*>/i);
+  if (allSemesters) {
+    return html.replace(allSemesters[0], `${section}\n<hr>\n${allSemesters[0]}`);
+  }
+  const firstHr = html.match(/<hr\s*\/?>/i);
+  if (firstHr) {
+    return html.replace(firstHr[0], `${firstHr[0]}\n${section}\n<hr>`);
+  }
+  return `${html}\n${section}`;
+}
+
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
 
 function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath }) {
@@ -532,6 +601,9 @@ async function build() {
       contentHtml = folderListingHtml(page, allPages, pagesByOutPath);
     } else {
       contentHtml = renderMarkdown(md, page.body, env);
+      if (page.outPath === "index.html") {
+        contentHtml = injectCurrentSemester(contentHtml, page, allPages, env);
+      }
     }
     const crumbs = breadcrumbsFor(page, pagesByOutPath);
     const html = renderDocument({
