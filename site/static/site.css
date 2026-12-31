@@ -1,12 +1,14 @@
 /* ==========================================================================
    BSC-CSE site theme — colours, type and layout come from the
    "Mobile Homepage" design frame (Documents/DesignEeep/BSC-CSE.design).
+   Radius scale, 2px borders and red offset-shadow cards follow the
+   Breadboard design style (Projects/breadboard/styles.css).
    ========================================================================== */
 
 @font-face {
   font-family: "Cause";
   src: url("./fonts/Cause-VariableFont_wght.ttf") format("truetype");
-  font-weight: 200 900;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -58,15 +60,26 @@
   --focus: #2048be;
   --ongoing-bg: #ffb400;
   --ongoing-text: #22222e;
-  --hairline: color-mix(in srgb, var(--border-1) 28%, transparent);
 
   --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Cause", "Golos Text", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  --radius-card: 14px;
+  /* One radius scale for the whole site — based on Breadboard's 0.4/0.6/0.8/1/1.2/1.4/1.6 steps.
+     At 10px base: xxs 4, xs 6 (design pill), s 8, m 10, l 12, xl 14 (design card), xxl 16. */
+  --radius-def: 10px;
+  --radius-xxs: calc(var(--radius-def) * 0.4);
+  --radius-xs: calc(var(--radius-def) * 0.6);
+  --radius-s: calc(var(--radius-def) * 0.8);
+  --radius-m: calc(var(--radius-def) * 1);
+  --radius-l: calc(var(--radius-def) * 1.2);
+  --radius-xl: calc(var(--radius-def) * 1.4);
+  --radius-xxl: calc(var(--radius-def) * 1.6);
+  --radius-pill: 999px;
+
   --content-width: 720px;
   --home-width: 544px;
+  --shell-width: var(--content-width);
   --header-height: 71px;
 }
 
@@ -115,12 +128,30 @@
   --focus: #9dbcf8;
 }
 
+/* Layout widths per device class */
+@media (min-width: 640px) {
+  :root {
+    --home-width: 760px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --home-width: 1040px;
+  }
+}
+
+body.is-homepage {
+  --shell-width: var(--home-width);
+}
+
 /* ---------- Base ---------- */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -133,6 +164,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-pri);
   color: var(--txt-m);
   font-family: var(--font-body);
@@ -140,11 +172,17 @@ body {
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 img,
 svg {
   max-width: 100%;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -193,7 +231,7 @@ svg {
   left: 12px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-l);
   background: var(--bg-element);
   color: var(--txt-n);
   font-weight: 600;
@@ -215,15 +253,15 @@ svg {
   width: 100%;
   min-height: var(--header-height);
   background: var(--bg-sec);
-  border-bottom: 1px solid transparent;
+  border-bottom: 2px solid transparent;
 }
 
 .site-header__inner {
   width: 100%;
-  max-width: var(--content-width);
+  max-width: var(--shell-width);
   min-height: var(--header-height);
   margin: 0 auto;
-  padding: 0 clamp(18px, 6.1vw, 33px);
+  padding-inline: max(clamp(18px, 6.1vw, 33px), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -237,9 +275,10 @@ svg {
   width: 44px;
   height: 44px;
   margin-left: -10px;
-  border-radius: 10px;
+  border-radius: var(--radius-l);
   color: var(--txt-m);
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .home-button:hover {
@@ -262,7 +301,7 @@ svg {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
 }
 
 .site-title:hover {
@@ -279,10 +318,11 @@ svg {
   margin-right: -10px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-l);
   background: transparent;
   color: var(--txt-m);
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .theme-toggle:hover {
@@ -327,11 +367,15 @@ svg {
 }
 
 .breadcrumbs {
-  max-width: var(--content-width);
+  max-width: var(--shell-width);
   margin: 0 auto;
-  padding: 20px 24px 0;
+  padding: 20px clamp(18px, 4vw, 32px) 0;
   font-size: 14px;
   line-height: 1.5;
+}
+
+body.is-note-page .breadcrumbs {
+  max-width: var(--content-width);
 }
 
 .breadcrumbs ol {
@@ -348,6 +392,7 @@ svg {
   align-items: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .breadcrumbs li + li::before {
@@ -360,6 +405,7 @@ svg {
   color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
+  border-radius: var(--radius-xxs);
 }
 
 .breadcrumbs a:hover {
@@ -369,12 +415,13 @@ svg {
 .breadcrumbs [aria-current="page"] {
   color: var(--txt-o);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .markdown {
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: 32px 24px 72px;
+  padding: 32px clamp(18px, 4vw, 32px) 72px;
   color: var(--txt-m);
   font-size: 16px;
   line-height: 1.7;
@@ -394,7 +441,7 @@ svg {
 .article-title {
   margin: 0 0 1.1rem;
   color: var(--txt-n);
-  font-size: 2rem;
+  font-size: clamp(1.65rem, 4vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -416,7 +463,7 @@ svg {
 
 .markdown h1 {
   margin: 1.6em 0 0.55em;
-  font-size: 2rem;
+  font-size: clamp(1.6rem, 4vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -450,7 +497,7 @@ svg {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
-  border-radius: 3px;
+  border-radius: var(--radius-xxs);
 }
 
 .markdown a:hover {
@@ -485,7 +532,7 @@ svg {
 
 .markdown mark {
   padding: 0 0.18em;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--accent-gold);
   color: var(--txt-n);
 }
@@ -525,8 +572,8 @@ svg {
 .markdown blockquote {
   margin: 1.2em 0;
   padding: 12px 16px;
-  border-left: 3px solid var(--link);
-  border-radius: 0 10px 10px 0;
+  border-left: 2px solid var(--link);
+  border-radius: 0 var(--radius-l) var(--radius-l) 0;
   background: var(--bg-sec);
   color: var(--txt-m);
 }
@@ -546,9 +593,10 @@ svg {
 .table-wrap {
   margin: 1.2em 0;
   overflow-x: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 2px solid var(--bg-ter);
+  border-radius: var(--radius-xl);
   background: var(--bg-pri);
+  -webkit-overflow-scrolling: touch;
 }
 
 .markdown table {
@@ -564,7 +612,7 @@ svg {
   padding: 10px 14px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-1) 28%, transparent);
 }
 
 .markdown thead th {
@@ -579,7 +627,7 @@ svg {
 
 .markdown code {
   padding: 0.12em 0.38em;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--bg-element);
   color: var(--txt-n);
   font-family: var(--font-mono);
@@ -590,10 +638,11 @@ svg {
   margin: 1.2em 0;
   padding: 16px;
   overflow-x: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 2px solid var(--bg-ter);
+  border-radius: var(--radius-xl);
   background: var(--bg-element);
   line-height: 1.55;
+  -webkit-overflow-scrolling: touch;
 }
 
 .markdown pre code {
@@ -634,8 +683,8 @@ svg {
   width: auto;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 2px solid var(--bg-ter);
+  border-radius: var(--radius-xl);
   background: var(--bg-element);
 }
 
@@ -646,7 +695,7 @@ svg {
 
 .embed-image-link {
   display: inline-block;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
 }
 
 .embed-file,
@@ -654,32 +703,47 @@ svg {
   margin: 0;
 }
 
-.file-card {
+.file-card,
+.page-card {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
   padding: 11px 15px;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
   background: var(--bg-element);
   color: var(--txt-m) !important;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.35;
   text-decoration: none !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.file-card:hover {
+.file-card {
+  justify-content: flex-start;
+}
+
+.page-card {
+  justify-content: space-between;
+  padding: 10px 16px;
+}
+
+.file-card:hover,
+.page-card:hover {
+  border-color: var(--color-red);
   background: var(--bg-ter);
   color: var(--txt-n) !important;
+  box-shadow: 3px 3px var(--color-red);
+  transform: translateY(-1px);
 }
 
 .file-badge {
   flex: 0 0 auto;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--bg-sec);
   color: var(--txt-o);
   font-size: 11px;
@@ -697,43 +761,31 @@ svg {
 
 .page-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+@media (min-width: 640px) {
+  .page-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 .page-list li {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.page-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 10px 16px;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: var(--bg-element);
-  color: var(--txt-m) !important;
-  font-weight: 500;
-  text-decoration: none !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.page-card:hover {
-  background: var(--bg-ter);
-  color: var(--txt-n) !important;
+  min-width: 0;
 }
 
 .page-kind {
   flex: 0 0 auto;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-sec);
   color: var(--txt-o);
   font-size: 12px;
@@ -753,7 +805,7 @@ svg {
 .markdown.homepage {
   max-width: var(--home-width);
   margin-inline: auto;
-  padding: 46px 50px 46px;
+  padding: 46px clamp(22px, 9.2vw, 50px) 46px;
   color: var(--txt-m);
   font-size: 16px;
   line-height: 1.2;
@@ -776,13 +828,13 @@ svg {
 
 /* Subtitle directly after the hero heading */
 .homepage > h1:first-child + p {
-  max-width: 444px;
+  max-width: 560px;
   margin: 5px 0 0;
   color: var(--txt-m);
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 /* Divider (*** in markdown) */
@@ -837,7 +889,11 @@ svg {
   line-height: 1.2;
 }
 
+/* Semester cards come from ordinary [[wikilinks]] in one paragraph each. */
 .homepage p:has(.wikilink) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
   margin: 0;
 }
 
@@ -845,18 +901,18 @@ svg {
   display: none;
 }
 
-/* Semester cards from ordinary [[wikilinks]] */
 .homepage .wikilink {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
-  margin: 0 0 6px;
+  margin: 0;
   padding: 8px 8px 8px 15px;
   border: 2px solid transparent;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl);
   background: var(--bg-element);
   color: var(--txt-m);
   font-family: var(--font-body);
@@ -866,16 +922,16 @@ svg {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.homepage .wikilink:hover {
+.homepage a.wikilink:hover {
+  border-color: var(--color-red);
   background: var(--bg-ter);
   color: var(--txt-n);
-}
-
-.homepage p:has(.wikilink) .wikilink:last-of-type {
-  margin-bottom: 0;
+  box-shadow: 3px 3px var(--color-red);
+  transform: translateY(-1px);
 }
 
 .homepage .wikilink--missing {
@@ -892,6 +948,7 @@ svg {
 .homepage strong > .wikilink {
   border-color: var(--color-red);
   font-weight: 600;
+  padding-right: 8px;
 }
 
 .homepage strong > .wikilink::after {
@@ -903,7 +960,7 @@ svg {
   min-width: 83px;
   height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--ongoing-bg);
   color: var(--ongoing-text);
   font-family: var(--font-body);
@@ -913,34 +970,116 @@ svg {
   letter-spacing: 0;
 }
 
-/* If a homepage link is wrapped in strong and is missing, still show the pill */
-.homepage strong > .wikilink--missing {
-  border-color: var(--color-red);
+/* ---------- Tablet ---------- */
+
+@media (min-width: 640px) {
+  .markdown.homepage {
+    padding: 52px 40px 64px;
+  }
+
+  .homepage hr {
+    width: 100%;
+    margin: 32px 0;
+  }
+
+  .homepage p:has(.wikilink) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .homepage .wikilink {
+    min-height: 48px;
+    padding: 10px 12px 10px 17px;
+  }
+
+  .homepage strong > .wikilink::after {
+    min-width: 88px;
+    height: 26px;
+  }
+
+  .markdown {
+    padding-top: 40px;
+    padding-bottom: 88px;
+  }
+
+  .breadcrumbs {
+    padding-top: 24px;
+  }
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 1024px) {
+  .markdown.homepage {
+    padding: 64px 48px 80px;
+  }
+
+  .homepage > h1:first-child {
+    font-size: 36px;
+  }
+
+  .homepage h1 {
+    font-size: 34px;
+  }
+
+  .homepage h2 {
+    margin-top: 14px;
+  }
+
+  .homepage h2 ~ h2 {
+    margin-top: 26px;
+  }
+
+  .homepage p:has(.wikilink) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .homepage .wikilink {
+    padding-left: 18px;
+  }
+
+  .markdown {
+    padding-top: 44px;
+    padding-bottom: 96px;
+  }
 }
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 480px) {
+@media (max-width: 400px) {
   .markdown.homepage {
-    padding: 32px 22px 40px;
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  .homepage > h1:first-child,
+  .homepage h1 {
+    font-size: 28px;
+  }
+
+  .homepage h2 {
+    font-size: 20px;
   }
 
   .markdown {
-    padding: 24px 18px 56px;
+    padding-top: 24px;
+    padding-bottom: 56px;
   }
 
   .breadcrumbs {
-    padding: 16px 18px 0;
+    padding-top: 16px;
   }
 
-  .article-title {
-    font-size: 1.65rem;
-  }
-}
-
-@media (max-width: 360px) {
   .homepage .wikilink {
     padding-left: 12px;
+    font-size: 15px;
+  }
+
+  .homepage strong > .wikilink::after {
+    min-width: 76px;
+    padding-inline: 6px;
+    font-size: 13px;
   }
 }
 
@@ -957,6 +1096,14 @@ svg {
   .markdown.homepage {
     max-width: none;
     padding: 0;
+  }
+
+  .homepage p:has(.wikilink) {
+    display: block;
+  }
+
+  .homepage .wikilink {
+    margin-bottom: 6px;
   }
 
   a {
