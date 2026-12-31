@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -17,6 +18,13 @@ import {
 const SITE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SITE_DIR, "..");
 const OUTPUT = path.resolve(ROOT, config.outputDir);
+const ASSET_VERSION = (() => {
+  const hash = crypto.createHash("sha256");
+  for (const file of ["site.css", "theme.js"]) {
+    hash.update(fs.readFileSync(path.join(SITE_DIR, "static", file)));
+  }
+  return hash.digest("hex").slice(0, 8);
+})();
 
 const md = createMarkdown();
 const args = new Set(process.argv.slice(2));
@@ -212,8 +220,8 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
   const classes = page.classes.join(" ");
   const isHome = page.outPath === "index.html";
   const homeHref = relativeHref(page.outPath, "index.html");
-  const cssHref = relativeHref(page.outPath, "static/site.css");
-  const scriptHref = relativeHref(page.outPath, "static/theme.js");
+  const cssHref = `${relativeHref(page.outPath, "static/site.css")}?v=${ASSET_VERSION}`;
+  const scriptHref = `${relativeHref(page.outPath, "static/theme.js")}?v=${ASSET_VERSION}`;
   const faviconHref = relativeHref(page.outPath, "static/favicon.svg");
   const documentTitle = isHome
     ? config.siteTitle
@@ -560,7 +568,7 @@ async function checkOutput() {
     while ((match = re.exec(html))) {
       const url = match[1];
       if (/^(https?:|mailto:|tel:|data:|#)/.test(url)) continue;
-      const clean = url.split("#")[0];
+      const clean = url.split("#")[0].split("?")[0];
       if (!clean) continue;
       const target = path.resolve(dir, decodeURIComponent(clean));
       checked++;
