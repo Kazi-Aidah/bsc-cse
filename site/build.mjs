@@ -185,17 +185,28 @@ const CARD_ICONS = {
   folder: loadIcon("folder"),
   file: loadIcon("file"),
   notes: loadIcon("notes"),
+  pencil: loadIcon("pencil"),
   starHalf: loadIcon("star-half"),
   star: loadIcon("star"),
 };
 
-function iconForCard(child) {
+function iconForCard(child, folderPage) {
   if (child.kind === "folder") {
     return { icon: CARD_ICONS.folder, modifier: "folder" };
   }
   const title = String(child.title || "").toLowerCase();
+  const fileName = String(child.sort || "").toLowerCase();
+  const folderName = String(folderPage.base || "").toLowerCase();
+
+  // A course note named exactly like its folder is that course's main/finals note.
+  if (fileName === folderName || title === folderName) {
+    return { icon: CARD_ICONS.star, modifier: "finals" };
+  }
   if (/class\s*notes?/.test(title)) {
     return { icon: CARD_ICONS.notes, modifier: "notes" };
+  }
+  if (/assign|assigment/.test(title)) {
+    return { icon: CARD_ICONS.pencil, modifier: "assignment" };
   }
   if (/\bmidterms?\b|\bmid\b/.test(title)) {
     return { icon: CARD_ICONS.starHalf, modifier: "midterm" };
@@ -241,7 +252,7 @@ function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   }
   const items = children
     .map((child) => {
-      const { icon, modifier } = iconForCard(child);
+      const { icon, modifier } = iconForCard(child, folderPage);
       const iconHtml = `<span class="page-icon page-icon--${modifier}" aria-hidden="true">${icon}</span>`;
       return `<li><a class="page-card" href="${child.href}">${iconHtml}<span class="page-card__title">${escapeHtml(child.title)}</span></a></li>`;
     })

@@ -788,6 +788,10 @@ body.is-note-page .breadcrumbs {
   color: var(--txt-o);
 }
 
+.page-icon--assignment {
+  color: var(--txt-o);
+}
+
 .page-icon--midterm {
   color: var(--icon-mid);
 }
