@@ -172,21 +172,38 @@ function renderBreadcrumbs(crumbs) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${items}</ol></nav>`;
 }
 
+function loadIcon(name) {
+  const raw = fs.readFileSync(path.join(SITE_DIR, "icons", `${name}.svg`), "utf8");
+  return raw
+    .replace(/\sclass="[^"]*"/, "")
+    .replace(/\swidth="24"/, ' width="22"')
+    .replace(/\sheight="24"/, ' height="22"')
+    .replace("<svg", '<svg aria-hidden="true" focusable="false"');
+}
+
+const CARD_ICONS = {
+  folder: loadIcon("folder"),
+  file: loadIcon("file"),
+  notes: loadIcon("notes"),
+  starHalf: loadIcon("star-half"),
+  star: loadIcon("star"),
+};
+
 function iconForCard(child) {
   if (child.kind === "folder") {
-    return { icon: "hgi-folder-02", modifier: "folder" };
+    return { icon: CARD_ICONS.folder, modifier: "folder" };
   }
   const title = String(child.title || "").toLowerCase();
   if (/class\s*notes?/.test(title)) {
-    return { icon: "hgi-notebook-text", modifier: "notes" };
+    return { icon: CARD_ICONS.notes, modifier: "notes" };
   }
   if (/\bmidterms?\b|\bmid\b/.test(title)) {
-    return { icon: "hgi-star", modifier: "midterm" };
+    return { icon: CARD_ICONS.starHalf, modifier: "midterm" };
   }
   if (/\bfinals?\b/.test(title)) {
-    return { icon: "hgi-star-award-01", modifier: "finals" };
+    return { icon: CARD_ICONS.star, modifier: "finals" };
   }
-  return { icon: "hgi-file-02", modifier: "file" };
+  return { icon: CARD_ICONS.file, modifier: "file" };
 }
 
 function folderListingHtml(folderPage, allPages, pagesByOutPath) {
@@ -225,7 +242,7 @@ function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   const items = children
     .map((child) => {
       const { icon, modifier } = iconForCard(child);
-      const iconHtml = `<span class="page-icon page-icon--${modifier}" aria-hidden="true"><i class="hgi-stroke ${icon}"></i></span>`;
+      const iconHtml = `<span class="page-icon page-icon--${modifier}" aria-hidden="true">${icon}</span>`;
       return `<li><a class="page-card" href="${child.href}">${iconHtml}<span class="page-card__title">${escapeHtml(child.title)}</span></a></li>`;
     })
     .join("");

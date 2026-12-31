@@ -36,41 +36,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "hugeicons-stroke-rounded";
-  src: url("./fonts/hgi-stroke-rounded.woff") format("woff");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-.hgi-stroke {
-  font-family: "hugeicons-stroke-rounded" !important;
-  font-style: normal;
-  font-weight: 400;
-  font-variant: normal;
-  line-height: 1;
-  display: inline-block;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.hgi-stroke.hgi-folder-02::before {
-  content: "\f1d02";
-}
-.hgi-stroke.hgi-notebook-text::before {
-  content: "\f329e";
-}
-.hgi-stroke.hgi-file-02::before {
-  content: "\f1c6b";
-}
-.hgi-stroke.hgi-star::before {
-  content: "\f26d7";
-}
-.hgi-stroke.hgi-star-award-01::before {
-  content: "\f26d0";
-}
-
 :root {
   color-scheme: light;
 
@@ -804,9 +769,11 @@ body.is-note-page .breadcrumbs {
   color: var(--txt-o);
 }
 
-.page-icon .hgi-stroke {
-  font-size: 22px;
-  line-height: 1;
+.page-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
 
 .page-icon--folder {
