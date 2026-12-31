@@ -14,25 +14,36 @@
 }
 
 @font-face {
-  font-family: "Golos Text";
-  src: url("./fonts/golos-text-latin-ext-wght-normal.woff2") format("woff2");
-  font-weight: 400 900;
+  font-family: "Sour Gummy";
+  src: url("./fonts/SourGummy-VariableFont_wdth,wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Golos Text";
-  src: url("./fonts/golos-text-latin-wght-normal.woff2") format("woff2");
-  font-weight: 400 900;
+  font-family: "ShortStack";
+  src: url("./fonts/ShortStack-Regular.ttf") format("truetype");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Departure Mono";
+  src: url("./fonts/DepartureMono-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/JetBrainsMono-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
@@ -61,9 +72,13 @@
   --ongoing-bg: #ffb400;
   --ongoing-text: #22222e;
 
-  --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Cause", "Golos Text", system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* Breadboard typography */
+  --font-body: "Cause", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Sour Gummy", "Cause", system-ui, sans-serif;
+  --font-header: "ShortStack", "Cause", sans-serif;
+  --font-display: "Cause", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-pixel: "Departure Mono", "JetBrains Mono", monospace;
 
   /* One radius scale for the whole site — based on Breadboard's 0.4/0.6/0.8/1/1.2/1.4/1.6 steps.
      At 10px base: xxs 4, xs 6 (design pill), s 8, m 10, l 12, xl 14 (design card), xxl 16. */
@@ -75,7 +90,12 @@
   --radius-l: calc(var(--radius-def) * 1.2);
   --radius-xl: calc(var(--radius-def) * 1.4);
   --radius-xxl: calc(var(--radius-def) * 1.6);
+  --radius-card: var(--radius-xl);
   --radius-pill: 999px;
+
+  /* Breadboard's bouncy card transition */
+  --ease-bouncy: cubic-bezier(0.175, 0.885, 0.32, 1.5);
+  --transition-card: all 0.4s var(--ease-bouncy);
 
   --content-width: 720px;
   --home-width: 544px;
@@ -278,12 +298,13 @@ a {
   border-radius: var(--radius-l);
   color: var(--txt-m);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: var(--transition-card);
 }
 
 .home-button:hover {
   background: var(--bg-element);
   color: var(--txt-n);
+  transform: scale(1.08);
 }
 
 .site-title {
@@ -293,15 +314,17 @@ a {
   align-items: center;
   min-height: 44px;
   color: var(--txt-m);
-  font-family: var(--font-body);
-  font-size: 24px;
-  font-weight: 400;
+  font-family: var(--font-header);
+  font-size: clamp(16px, 4.2vw, 22px);
+  font-weight: 600;
   line-height: 1.2;
+  letter-spacing: 0.14em;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: var(--radius-m);
+  transition: var(--transition-card);
 }
 
 .site-title:hover {
@@ -322,12 +345,13 @@ a {
   background: transparent;
   color: var(--txt-m);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: var(--transition-card);
 }
 
 .theme-toggle:hover {
   background: var(--bg-element);
   color: var(--txt-n);
+  transform: scale(1.08);
 }
 
 .theme-toggle .icon-sun {
@@ -441,10 +465,11 @@ body.is-note-page .breadcrumbs {
 .article-title {
   margin: 0 0 1.1rem;
   color: var(--txt-n);
+  font-family: var(--font-title);
   font-size: clamp(1.65rem, 4vw, 2rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
   text-wrap: balance;
 }
 
@@ -455,8 +480,10 @@ body.is-note-page .breadcrumbs {
 .markdown h5,
 .markdown h6 {
   color: var(--txt-n);
-  font-family: var(--font-body);
+  font-family: var(--font-title);
+  font-weight: 500;
   line-height: 1.3;
+  letter-spacing: 0.04em;
   text-wrap: balance;
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
@@ -464,20 +491,16 @@ body.is-note-page .breadcrumbs {
 .markdown h1 {
   margin: 1.6em 0 0.55em;
   font-size: clamp(1.6rem, 4vw, 2rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 .markdown h2 {
   margin: 1.5em 0 0.5em;
   font-size: 1.375rem;
-  font-weight: 600;
 }
 
 .markdown h3 {
   margin: 1.35em 0 0.4em;
   font-size: 1.125rem;
-  font-weight: 600;
 }
 
 .markdown h4,
@@ -485,7 +508,6 @@ body.is-note-page .breadcrumbs {
 .markdown h6 {
   margin: 1.2em 0 0.35em;
   font-size: 1rem;
-  font-weight: 600;
 }
 
 .markdown p {
@@ -594,7 +616,7 @@ body.is-note-page .breadcrumbs {
   margin: 1.2em 0;
   overflow-x: auto;
   border: 2px solid var(--bg-ter);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--bg-pri);
   -webkit-overflow-scrolling: touch;
 }
@@ -639,7 +661,7 @@ body.is-note-page .breadcrumbs {
   padding: 16px;
   overflow-x: auto;
   border: 2px solid var(--bg-ter);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--bg-element);
   line-height: 1.55;
   -webkit-overflow-scrolling: touch;
@@ -684,7 +706,7 @@ body.is-note-page .breadcrumbs {
   max-width: 100%;
   height: auto;
   border: 2px solid var(--bg-ter);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--bg-element);
 }
 
@@ -695,7 +717,7 @@ body.is-note-page .breadcrumbs {
 
 .embed-image-link {
   display: inline-block;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
 }
 
 .embed-file,
@@ -705,21 +727,22 @@ body.is-note-page .breadcrumbs {
 
 .file-card,
 .page-card {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
   padding: 11px 15px;
   border: 2px solid transparent;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--bg-element);
   color: var(--txt-m) !important;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.35;
   text-decoration: none !important;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
-    box-shadow 0.18s ease, transform 0.18s ease;
+  transition: var(--transition-card);
 }
 
 .file-card {
@@ -731,13 +754,19 @@ body.is-note-page .breadcrumbs {
   padding: 10px 16px;
 }
 
+/* Beat the generic `.markdown a` radius so folder/file cards match semester cards. */
+.markdown a.file-card,
+.markdown a.page-card {
+  border-radius: var(--radius-card);
+}
+
 .file-card:hover,
 .page-card:hover {
+  z-index: 2;
   border-color: var(--color-red);
-  background: var(--bg-ter);
   color: var(--txt-n) !important;
   box-shadow: 3px 3px var(--color-red);
-  transform: translateY(-1px);
+  transform: scale(1.025);
 }
 
 .file-badge {
@@ -746,8 +775,9 @@ body.is-note-page .breadcrumbs {
   border-radius: var(--radius-xs);
   background: var(--bg-sec);
   color: var(--txt-o);
+  font-family: var(--font-pixel);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.4;
 }
@@ -815,15 +845,15 @@ body.is-note-page .breadcrumbs {
   margin-top: 0;
 }
 
-/* "Hello!" — Cause 800 / 32px */
+/* "Hello!" — Breadboard title style: Sour Gummy 500 / 32px */
 .homepage > h1:first-child {
   margin: 0;
   color: var(--txt-m);
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-size: 32px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
 }
 
 /* Subtitle directly after the hero heading */
@@ -846,26 +876,27 @@ body.is-note-page .breadcrumbs {
   opacity: 0.5;
 }
 
-/* "All Semesters" — Golos 700 / 32px */
+/* "All Semesters" — Breadboard title style: Sour Gummy 500 / 32px */
 .homepage h1 {
   margin: 0 0 10px;
   color: var(--txt-m);
-  font-family: var(--font-body);
+  font-family: var(--font-title);
   font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
 }
 
-/* "Year 1", "Year 2" — Golos 600 / 22px */
+/* "Year 1", "Year 2" — Breadboard title style: Sour Gummy 500 / 22px */
 .homepage h2 {
-  margin: 10px 0 6px;
+  margin: 10px 0 10px;
+  margin-bottom: 10px;
   color: var(--txt-o);
-  font-family: var(--font-body);
+  font-family: var(--font-title);
   font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
 }
 
 .homepage h2 ~ h2 {
@@ -875,11 +906,11 @@ body.is-note-page .breadcrumbs {
 .homepage h3 {
   margin: 14px 0 6px;
   color: var(--txt-o);
-  font-family: var(--font-body);
+  font-family: var(--font-title);
   font-size: 18px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
 }
 
 .homepage p {
@@ -902,6 +933,7 @@ body.is-note-page .breadcrumbs {
 }
 
 .homepage .wikilink {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -912,7 +944,7 @@ body.is-note-page .breadcrumbs {
   margin: 0;
   padding: 8px 8px 8px 15px;
   border: 2px solid transparent;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   background: var(--bg-element);
   color: var(--txt-m);
   font-family: var(--font-body);
@@ -922,16 +954,15 @@ body.is-note-page .breadcrumbs {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
-    box-shadow 0.18s ease, transform 0.18s ease;
+  transition: var(--transition-card);
 }
 
 .homepage a.wikilink:hover {
+  z-index: 2;
   border-color: var(--color-red);
-  background: var(--bg-ter);
   color: var(--txt-n);
   box-shadow: 3px 3px var(--color-red);
-  transform: translateY(-1px);
+  transform: scale(1.025);
 }
 
 .homepage .wikilink--missing {
@@ -963,11 +994,11 @@ body.is-note-page .breadcrumbs {
   border-radius: var(--radius-xs);
   background: var(--ongoing-bg);
   color: var(--ongoing-text);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: 0;
+  letter-spacing: 0.04em;
 }
 
 /* ---------- Tablet ---------- */
