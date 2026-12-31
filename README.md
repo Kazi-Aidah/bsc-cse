@@ -3,10 +3,11 @@
 This folder is **both** an Obsidian vault and the source for the
 `https://kazi-aidah.github.io/bsc-cse/` website.
 
-- `BSC-CSE/` (the original vault) is left untouched.
-- `bsc-cse-site/` is a copy of that vault (without `PERSONAL/`) plus a small,
-  dependency-light site generator in `site/`. There is no Quartz plugin system:
-  markdown and wikilinks are handled by `site/markdown.mjs` and `site/build.mjs`.
+- This folder is the Obsidian vault and website source. `PERSONAL/` is ignored
+  by git and never published.
+- `site/` contains a small, dependency-light site generator. There is no Quartz
+  plugin system: markdown and wikilinks are handled by `site/markdown.mjs` and
+  `site/build.mjs`.
 - Edit the `.md` files in this folder in Obsidian as usual. Run the build and
   the styling is applied to the generated pages.
 

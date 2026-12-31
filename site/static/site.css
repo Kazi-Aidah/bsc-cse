@@ -473,6 +473,67 @@ body.is-note-page .breadcrumbs {
   margin-bottom: 0;
 }
 
+/* ---------- ClassNotes PDF download ---------- */
+
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.download-pdf-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-m);
+  background: var(--bg-element);
+  color: var(--txt-m);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: var(--transition-card);
+}
+
+.download-pdf-button:hover:not(:disabled) {
+  border-color: var(--color-red);
+  color: var(--txt-n);
+  transform: scale(1.025);
+  box-shadow: 3px 3px var(--color-red);
+}
+
+.download-pdf-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.download-pdf-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+.download-pdf-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.download-pdf-status {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--txt-m);
+}
+
 /* ---------- Typography for normal markdown pages ---------- */
 
 .article-title {
@@ -1206,7 +1267,8 @@ body.is-note-page .breadcrumbs {
 @media print {
   .site-header,
   .skip-link,
-  .breadcrumbs {
+  .breadcrumbs,
+  .note-actions {
     display: none;
   }
 

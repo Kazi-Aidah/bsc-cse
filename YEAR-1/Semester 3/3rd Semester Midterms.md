@@ -7,4 +7,4 @@ Click on a course to access its syllabus, assignments, and class notes.
 - **[[CSE 1211 MID]] - Object Oriented Programming I (C++)** 
 - [[CSE 1212]] - Object Oriented Programming I (C++) Lab
 
-Compiled by Kazi Aidah Haque.
+Compiled by [[Kazi Aidah Haque]].

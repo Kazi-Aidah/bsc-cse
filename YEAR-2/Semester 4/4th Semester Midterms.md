@@ -1,4 +1,4 @@
-> Check [[All Semesters]] for all semesters related info.
+> Check [[All Semesters]] for other semesters.
 > Last Updated: ==31 December 2026==
 # Courses
 Click on a course to access its syllabus, assignments, and class notes.

@@ -20,7 +20,7 @@ const ROOT = path.resolve(SITE_DIR, "..");
 const OUTPUT = path.resolve(ROOT, config.outputDir);
 const ASSET_VERSION = (() => {
   const hash = crypto.createHash("sha256");
-  for (const file of ["site.css", "theme.js", "favicon.svg"]) {
+  for (const file of ["site.css", "theme.js", "favicon.svg", "classnotes-download.js"]) {
     hash.update(fs.readFileSync(path.join(SITE_DIR, "static", file)));
   }
   return hash.digest("hex").slice(0, 8);
@@ -188,7 +188,148 @@ const CARD_ICONS = {
   pencil: loadIcon("pencil"),
   starHalf: loadIcon("star-half"),
   star: loadIcon("star"),
+  download: loadIcon("download"),
 };
+
+const MONTH_NUMBERS = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+const MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function makeDate(day, month, year) {
+  const y = year < 100 ? 2000 + year : year;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return { day, month, year: y };
+}
+
+function parseDateFromFilename(name) {
+  const base = String(name || "").replace(/\.[a-z0-9]+$/i, "");
+  const named = base.match(
+    /(?:^|[^\d])(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*[\s_-]*(\d{2,4})/i,
+  );
+  if (named) {
+    const date = makeDate(
+      Number(named[1]),
+      MONTH_NUMBERS[named[2].toLowerCase()],
+      Number(named[3]),
+    );
+    if (date) return date;
+  }
+  const numeric = base.match(/(?:^|[^\d])(\d{1,2})-(\d{1,2})-(\d{4})(?:[^\d]|$)/);
+  if (numeric) {
+    const date = makeDate(Number(numeric[1]), Number(numeric[2]), Number(numeric[3]));
+    if (date) return date;
+  }
+  const numericShort = base.match(/(?:^|[^\d])(\d{1,2})-(\d{1,2})-(\d{2})(?:[^\d]|$)/);
+  if (numericShort) {
+    const date = makeDate(
+      Number(numericShort[1]),
+      Number(numericShort[2]),
+      Number(numericShort[3]),
+    );
+    if (date) return date;
+  }
+  return null;
+}
+
+function parseDateFromText(text) {
+  const named = String(text || "").match(
+    /(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{4})/i,
+  );
+  if (named) {
+    const date = makeDate(
+      Number(named[1]),
+      MONTH_NUMBERS[named[2].toLowerCase()],
+      Number(named[3]),
+    );
+    if (date) return date;
+  }
+  const numeric = String(text || "").match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
+  if (numeric) {
+    const date = makeDate(Number(numeric[1]), Number(numeric[2]), Number(numeric[3]));
+    if (date) return date;
+  }
+  return null;
+}
+
+function formatDateToken(date) {
+  return `${date.day}${MONTH_SHORT[date.month - 1]}${String(date.year).slice(-2)}`;
+}
+
+function getClassNotesPdfInfo(page, contentHtml) {
+  if (!/class\s*notes?/i.test(page.title)) return null;
+  const imageSources = [...contentHtml.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)].map(
+    (match) => match[1].replace(/&amp;/g, "&"),
+  );
+  if (!imageSources.length) return null;
+
+  const filenames = imageSources.map((src) => {
+    const raw = src.split("/").pop().split("?")[0];
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  });
+
+  let date = null;
+  for (let i = filenames.length - 1; i >= 0 && !date; i--) {
+    date = parseDateFromFilename(filenames[i]);
+  }
+  if (!date) {
+    const headings = [...page.body.matchAll(/^#{1,6}\s+(.+)$/gm)];
+    for (let i = headings.length - 1; i >= 0 && !date; i--) {
+      date = parseDateFromText(headings[i][1]);
+    }
+  }
+
+  const codeMatch = page.title.match(/^([A-Za-z]{2,4}\s*\d{3,4})/);
+  const fallbackCode = page.dir !== "." ? posix.basename(page.dir) : page.base;
+  const course = (codeMatch ? codeMatch[1] : fallbackCode)
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+  const filename = date
+    ? `${course} ${formatDateToken(date)}.pdf`
+    : `${course} ClassNotes.pdf`;
+  return { filename };
+}
 
 function iconForCard(child, folderPage) {
   if (child.kind === "folder") {
@@ -391,6 +532,13 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
     showFolderTitle || showNoteTitle
       ? `<h1 class="article-title">${escapeHtml(page.title)}</h1>`
       : "";
+  const pdfInfo = page.classnotesPdf;
+  const pdfActionsHtml = pdfInfo
+    ? `<div class="note-actions"><button type="button" class="download-pdf-button" data-download-pdf data-pdf-filename="${escapeHtml(pdfInfo.filename)}" title="Download ${escapeHtml(pdfInfo.filename)}"><span class="download-pdf-icon" aria-hidden="true">${CARD_ICONS.download}</span><span class="download-pdf-label">Download PDF</span></button><span class="download-pdf-status" role="status" aria-live="polite"></span></div>`
+    : "";
+  const pdfScriptHtml = pdfInfo
+    ? `<script src="${relativeHref(page.outPath, "static/classnotes-download.js")}?v=${ASSET_VERSION}" defer></script>`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -425,10 +573,12 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
     ${isHome ? "" : renderBreadcrumbs(crumbs)}
     <article class="markdown ${escapeHtml(classes)}">
       ${titleHtml}
+      ${pdfActionsHtml}
       ${contentHtml}
     </article>
   </main>
   <script src="${scriptHref}" defer></script>
+  ${pdfScriptHtml}
 </body>
 </html>
 `;
@@ -665,6 +815,7 @@ async function build() {
         );
       }
       contentHtml = renderMarkdown(md, body, env);
+      page.classnotesPdf = getClassNotesPdfInfo(page, contentHtml);
     }
     const crumbs = breadcrumbsFor(page, pagesByOutPath);
     const html = renderDocument({
@@ -810,7 +961,10 @@ function startServer(port = 8080) {
             return res.end("Not found");
           }
           const data = await fsp.readFile(filePath);
-          res.writeHead(200, { "Content-Type": types[path.extname(filePath).toLowerCase()] || "application/octet-stream" });
+          res.writeHead(200, {
+            "Content-Type": types[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+            "Cache-Control": "no-store",
+          });
           res.end(data);
         } catch (error) {
           res.writeHead(500);
