@@ -156,7 +156,8 @@
   }
 }
 
-body.is-homepage {
+body.is-homepage,
+body.all-semesters {
   --shell-width: var(--home-width);
 }
 
@@ -413,6 +414,10 @@ html.theme-transition *::after {
 
 body.is-note-page .breadcrumbs {
   max-width: var(--content-width);
+}
+
+body.all-semesters .breadcrumbs {
+  max-width: var(--home-width);
 }
 
 .breadcrumbs ol {
@@ -908,7 +913,7 @@ body.is-note-page .breadcrumbs {
 }
 
 /* "Hello!" — the one Sour Gummy heading */
-.homepage > h1:first-child {
+.homepage:not(.all-semesters) > h1:first-child {
   margin: 0;
   color: var(--txt-m);
   font-family: var(--font-display);
@@ -1065,34 +1070,6 @@ body.is-note-page .breadcrumbs {
   letter-spacing: 0;
 }
 
-/* Ongoing semester pill on the All Semesters page */
-.markdown.all-semesters strong > .wikilink {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.markdown.all-semesters strong > .wikilink::before {
-  content: "ONGOING";
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 83px;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--radius-xs);
-  background: var(--ongoing-bg);
-  color: var(--ongoing-text);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
 /* ---------- Tablet ---------- */
 
 @media (min-width: 640px) {
@@ -1141,7 +1118,7 @@ body.is-note-page .breadcrumbs {
     padding: 64px 34px 80px;
   }
 
-  .homepage > h1:first-child {
+  .homepage:not(.all-semesters) > h1:first-child {
     font-size: 36px;
   }
 
@@ -1180,7 +1157,7 @@ body.is-note-page .breadcrumbs {
     padding-bottom: 40px;
   }
 
-  .homepage > h1:first-child,
+  .homepage:not(.all-semesters) > h1:first-child,
   .homepage > h1 {
     font-size: 28px;
   }

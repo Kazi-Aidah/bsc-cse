@@ -1,5 +1,5 @@
 ---
-cssclass: all-semesters
+cssclass: homepage all-semesters
 hideTitle: true
 ---
 
