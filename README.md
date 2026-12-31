@@ -70,8 +70,8 @@ Colours, fonts, spacing and component styling live in
 - Light/dark tokens: `bg-pri`, `bg-sec`, `bg-ter`, `bg-element`,
   `accent-blue`, `accent-red`, `accent-gold`, `txt-n`, `txt-m`, `txt-o`,
   `color-red`, `color-blue`, `color-gold`, `border-1`.
-- Fonts: **Golos Text** (body) and **Cause** (hero display), self-hosted from
-  `site/static/fonts/`.
+- Fonts: **Golos Text** everywhere; **Sour Gummy** is used only for the
+  homepage `Hello!` heading. Both are self-hosted from `site/static/fonts/`.
 - The site follows `prefers-color-scheme` and has an accessible theme toggle
   (persisted in `localStorage`), skip link, visible focus rings, breadcrumbs,
   semantic landmarks and reduced-motion support.
