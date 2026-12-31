@@ -20,7 +20,7 @@ const ROOT = path.resolve(SITE_DIR, "..");
 const OUTPUT = path.resolve(ROOT, config.outputDir);
 const ASSET_VERSION = (() => {
   const hash = crypto.createHash("sha256");
-  for (const file of ["site.css", "theme.js", "favicon.svg", "icons/star.svg"]) {
+  for (const file of ["site.css", "theme.js", "favicon.svg"]) {
     hash.update(fs.readFileSync(path.join(SITE_DIR, "static", file)));
   }
   return hash.digest("hex").slice(0, 8);
