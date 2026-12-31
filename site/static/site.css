@@ -211,6 +211,24 @@ a {
   outline-offset: 2px;
 }
 
+/* Smooth light/dark switch for every element */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
+    box-shadow 0.35s ease, fill 0.35s ease, stroke 0.35s ease, outline-color 0.35s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+}
+
 ::target-text {
   background: var(--accent-gold);
   color: var(--txt-n);
@@ -1013,14 +1031,27 @@ body.is-note-page .breadcrumbs {
 }
 
 .homepage strong > .wikilink {
+  justify-content: flex-start;
+  gap: 10px;
   border-color: var(--color-red);
   font-weight: 600;
   padding-right: 8px;
 }
 
+.homepage strong > .wikilink::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  background-color: var(--icon-final);
+  -webkit-mask: url("./icons/star.svg") center / contain no-repeat;
+  mask: url("./icons/star.svg") center / contain no-repeat;
+}
+
 .homepage strong > .wikilink::after {
   content: "ONGOING";
   flex: 0 0 auto;
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;

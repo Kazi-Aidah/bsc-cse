@@ -20,7 +20,7 @@ const ROOT = path.resolve(SITE_DIR, "..");
 const OUTPUT = path.resolve(ROOT, config.outputDir);
 const ASSET_VERSION = (() => {
   const hash = crypto.createHash("sha256");
-  for (const file of ["site.css", "theme.js"]) {
+  for (const file of ["site.css", "theme.js", "favicon.svg", "icons/star.svg"]) {
     hash.update(fs.readFileSync(path.join(SITE_DIR, "static", file)));
   }
   return hash.digest("hex").slice(0, 8);
@@ -268,7 +268,7 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
   const homeHref = relativeHref(page.outPath, "index.html");
   const cssHref = `${relativeHref(page.outPath, "static/site.css")}?v=${ASSET_VERSION}`;
   const scriptHref = `${relativeHref(page.outPath, "static/theme.js")}?v=${ASSET_VERSION}`;
-  const faviconHref = relativeHref(page.outPath, "static/favicon.svg");
+  const faviconHref = `${relativeHref(page.outPath, "static/favicon.svg")}?v=${ASSET_VERSION}`;
   const documentTitle = isHome
     ? config.siteTitle
     : `${page.title} · ${config.siteTitle}`;
