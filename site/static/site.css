@@ -36,6 +36,41 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "hugeicons-stroke-rounded";
+  src: url("./fonts/hgi-stroke-rounded.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.hgi-stroke {
+  font-family: "hugeicons-stroke-rounded" !important;
+  font-style: normal;
+  font-weight: 400;
+  font-variant: normal;
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.hgi-stroke.hgi-folder-02::before {
+  content: "\f1d02";
+}
+.hgi-stroke.hgi-notebook-text::before {
+  content: "\f329e";
+}
+.hgi-stroke.hgi-file-02::before {
+  content: "\f1c6b";
+}
+.hgi-stroke.hgi-star::before {
+  content: "\f26d7";
+}
+.hgi-stroke.hgi-star-award-01::before {
+  content: "\f26d0";
+}
+
 :root {
   color-scheme: light;
 
@@ -62,6 +97,8 @@
   --ongoing-bg: #ffb400;
   --ongoing-text: #22222e;
   --bg-raised: #eef1f5;
+  --icon-mid: #8a6508;
+  --icon-final: #b45309;
 
   --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Sour Gummy", "Golos Text", system-ui, sans-serif;
@@ -112,6 +149,8 @@
     --link-hover: #c6d9ff;
     --focus: #9dbcf8;
     --bg-raised: #303042;
+    --icon-mid: #e8c64c;
+    --icon-final: #ffb400;
   }
 }
 
@@ -135,6 +174,8 @@
   --link-hover: #c6d9ff;
   --focus: #9dbcf8;
   --bg-raised: #303042;
+  --icon-mid: #e8c64c;
+  --icon-final: #ffb400;
 }
 
 /* Layout widths per device class */
@@ -178,6 +219,7 @@ body {
   color: var(--txt-m);
   font-family: var(--font-body);
   font-size: 16px;
+  font-weight: 500;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -305,7 +347,7 @@ a {
   color: var(--txt-m);
   font-family: var(--font-body);
   font-size: 24px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
@@ -741,8 +783,50 @@ body.is-note-page .breadcrumbs {
 }
 
 .page-card {
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 10px 16px;
+}
+
+.page-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  color: var(--txt-o);
+}
+
+.page-icon .hgi-stroke {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.page-icon--folder {
+  color: var(--txt-o);
+}
+
+.page-icon--file {
+  color: var(--txt-m);
+}
+
+.page-icon--notes {
+  color: var(--txt-o);
+}
+
+.page-icon--midterm {
+  color: var(--icon-mid);
+}
+
+.page-icon--finals {
+  color: var(--icon-final);
 }
 
 /* Beat the generic `.markdown a` radius so folder/file cards match semester cards. */
@@ -803,16 +887,6 @@ body.is-note-page .breadcrumbs {
   min-width: 0;
 }
 
-.page-kind {
-  flex: 0 0 auto;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-raised);
-  color: var(--txt-o);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .empty-note {
   color: var(--txt-m);
   font-style: italic;
@@ -854,7 +928,7 @@ body.is-note-page .breadcrumbs {
   color: var(--txt-m);
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.45;
 }
 
@@ -940,7 +1014,7 @@ body.is-note-page .breadcrumbs {
   color: var(--txt-m);
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.2;
   text-align: left;
   text-decoration: none;
@@ -1033,7 +1107,7 @@ body.is-note-page .breadcrumbs {
 
 @media (min-width: 1024px) {
   .markdown.homepage {
-    padding: 64px 48px 80px;
+    padding: 64px 34px 80px;
   }
 
   .homepage > h1:first-child {

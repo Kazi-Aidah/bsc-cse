@@ -172,6 +172,23 @@ function renderBreadcrumbs(crumbs) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${items}</ol></nav>`;
 }
 
+function iconForCard(child) {
+  if (child.kind === "folder") {
+    return { icon: "hgi-folder-02", modifier: "folder" };
+  }
+  const title = String(child.title || "").toLowerCase();
+  if (/class\s*notes?/.test(title)) {
+    return { icon: "hgi-notebook-text", modifier: "notes" };
+  }
+  if (/\bmidterms?\b|\bmid\b/.test(title)) {
+    return { icon: "hgi-star", modifier: "midterm" };
+  }
+  if (/\bfinals?\b/.test(title)) {
+    return { icon: "hgi-star-award-01", modifier: "finals" };
+  }
+  return { icon: "hgi-file-02", modifier: "file" };
+}
+
 function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   const folderRel = folderPage.relNoExt;
   const children = [];
@@ -207,8 +224,9 @@ function folderListingHtml(folderPage, allPages, pagesByOutPath) {
   }
   const items = children
     .map((child) => {
-      const badge = child.kind === "folder" ? `<span class="page-kind">Folder</span>` : "";
-      return `<li><a class="page-card" href="${child.href}"><span class="page-card__title">${escapeHtml(child.title)}</span>${badge}</a></li>`;
+      const { icon, modifier } = iconForCard(child);
+      const iconHtml = `<span class="page-icon page-icon--${modifier}" aria-hidden="true"><i class="hgi-stroke ${icon}"></i></span>`;
+      return `<li><a class="page-card" href="${child.href}">${iconHtml}<span class="page-card__title">${escapeHtml(child.title)}</span></a></li>`;
     })
     .join("");
   return `<ul class="page-list">${items}</ul>`;
