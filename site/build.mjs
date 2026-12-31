@@ -267,26 +267,78 @@ function getOngoingTarget(pages) {
   if (!allSemesters) return null;
   const explicit =
     allSemesters.frontmatter.current_semester ?? allSemesters.frontmatter.currentSemester;
-  if (explicit) return String(explicit).trim();
-  const bold = allSemesters.body.match(
-    /\*\*\s*\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]\s*\*\*/,
-  );
-  return bold ? bold[1].trim() : null;
+  if (explicit) {
+    return {
+      target: String(explicit).trim(),
+      year: null,
+      label: null,
+      rawMatch: null,
+      allSemesters,
+    };
+  }
+  let currentYear = null;
+  for (const line of allSemesters.body.split(/\r?\n/)) {
+    const yearHeading = line.match(/^#{1,6}\s*Year\s+(\d+)\b/i);
+    if (yearHeading) {
+      currentYear = Number(yearHeading[1]);
+      continue;
+    }
+    const bold = line.match(/\*\*\s*\[\[([^\]]+)\]\]\s*\*\*/);
+    if (bold) {
+      const inner = bold[1].trim();
+      const [beforePipe, alias] = inner.split("|");
+      const [targetPart] = beforePipe.split("#");
+      const target = targetPart.trim();
+      return {
+        target,
+        year: currentYear,
+        label: alias ? alias.trim() : target,
+        rawMatch: bold[0],
+        allSemesters,
+      };
+    }
+  }
+  return null;
 }
 
-function selectCurrentSemesterIndex(pages, folderDirs) {
-  if (pages.some((p) => p.outPath.toLowerCase() === "index.html")) return null;
-  const target = getOngoingTarget(pages);
-  if (!target) return null;
-  const clean = String(target).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
+function resolveOngoingSemester(pages, folderDirs) {
+  const ongoing = getOngoingTarget(pages);
+  if (!ongoing) return null;
+  const clean = String(ongoing.target).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
   const lower = clean.toLowerCase();
   const dirs = [...folderDirs];
-  const folderDir =
+  let folderDir =
     dirs.find((d) => d.toLowerCase() === lower) ||
     dirs
       .filter((d) => posix.basename(d).toLowerCase() === lower)
       .sort((a, b) => a.split("/").length - b.split("/").length)[0];
+
+  // "Year 2 → Semester 1" means the 4th semester overall, stored as YEAR-2/Semester 4.
+  if (!folderDir && ongoing.year) {
+    const semMatch = clean.match(/^semester\s+(\d+)$/i);
+    if (semMatch) {
+      const local = Number(semMatch[1]);
+      const yearDir = `YEAR-${ongoing.year}`;
+      const overall = (Number(ongoing.year) - 1) * 3 + local;
+      const candidates = [
+        `${yearDir}/Semester ${local}`,
+        `${yearDir}/Semester ${overall}`,
+      ].map((c) => c.toLowerCase());
+      for (const candidate of candidates) {
+        folderDir = dirs.find((d) => d.toLowerCase() === candidate);
+        if (folderDir) break;
+      }
+    }
+  }
   if (!folderDir) return null;
+  return { ongoing, folderDir };
+}
+
+function selectCurrentSemesterIndex(pages, folderDirs, ongoingSemester) {
+  if (pages.some((p) => p.outPath.toLowerCase() === "index.html")) return null;
+  const resolved = ongoingSemester ?? resolveOngoingSemester(pages, folderDirs);
+  if (!resolved) return null;
+  const { folderDir } = resolved;
 
   const notes = pages.filter(
     (p) =>
@@ -332,6 +384,7 @@ function renderDocument({ page, contentHtml, crumbs, allPages, pagesByOutPath })
   const showNoteTitle =
     page.kind === "note" &&
     !isHomepageStyle &&
+    !page.autoHideTitle &&
     !page.frontmatter.hideTitle &&
     !page.classes.includes("no-title");
   const titleHtml =
@@ -410,6 +463,11 @@ async function build() {
       const relNoExt = rel.replace(/\.md$/i, "");
       const dir = posix.dirname(relNoExt);
       const base = posix.basename(relNoExt);
+      const isAllSemesters = relNoExt.toLowerCase() === "all semesters";
+      const classes = getClasses(fm);
+      if (isAllSemesters && !classes.includes("all-semesters")) {
+        classes.push("all-semesters");
+      }
       const isRootIndex = relNoExt.toLowerCase() === HOMEPAGE_SLUG || relNoExt.toLowerCase() === "index";
       let outPath;
       if (isRootIndex) {
@@ -431,7 +489,8 @@ async function build() {
         frontmatter: fm,
         body: parsed.content,
         outPath,
-        classes: getClasses(fm),
+        classes,
+        autoHideTitle: isAllSemesters,
         isRootIndex,
       });
     } else {
@@ -455,7 +514,8 @@ async function build() {
   }
 
   // The semester marked as ongoing (bold wikilink in All Semesters.md) becomes the index.
-  selectCurrentSemesterIndex(pages, folderDirs);
+  const ongoingSemester = resolveOngoingSemester(pages, folderDirs);
+  selectCurrentSemesterIndex(pages, folderDirs, ongoingSemester);
 
   // Existing output paths (to avoid clashing folder pages)
   const usedOutPaths = new Set(pages.map((p) => p.outPath));
@@ -592,7 +652,19 @@ async function build() {
     if (page.kind === "folder") {
       contentHtml = folderListingHtml(page, allPages, pagesByOutPath);
     } else {
-      contentHtml = renderMarkdown(md, page.body, env);
+      let body = page.body;
+      if (
+        ongoingSemester &&
+        page.relNoExt.toLowerCase() === "all semesters" &&
+        ongoingSemester.ongoing.rawMatch
+      ) {
+        const label = ongoingSemester.ongoing.label || ongoingSemester.ongoing.target;
+        body = body.replace(
+          ongoingSemester.ongoing.rawMatch,
+          `**[[${ongoingSemester.folderDir}|${label}]]**`,
+        );
+      }
+      contentHtml = renderMarkdown(md, body, env);
     }
     const crumbs = breadcrumbsFor(page, pagesByOutPath);
     const html = renderDocument({

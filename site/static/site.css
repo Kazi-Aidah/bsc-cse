@@ -500,7 +500,7 @@ body.is-note-page .breadcrumbs {
 }
 
 .markdown h1 {
-  margin: 1.6em 0 0.55em;
+  margin: 1.3em 0 0.55em;
   font-size: clamp(1.6rem, 4vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -984,10 +984,17 @@ body.is-note-page .breadcrumbs {
 
 /* Semester cards come from ordinary [[wikilinks]] in one paragraph each. */
 :is(.homepage, .all-semesters) > p:has(.wikilink) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: 6px;
   margin: 0;
+}
+
+:is(.homepage, .all-semesters) > p:has(.wikilink) > .wikilink,
+:is(.homepage, .all-semesters) > p:has(.wikilink) > strong {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 :is(.homepage, .all-semesters) > p:has(.wikilink) br {
@@ -1078,8 +1085,12 @@ body.is-note-page .breadcrumbs {
   }
 
   :is(.homepage, .all-semesters) > p:has(.wikilink) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  :is(.homepage, .all-semesters) > p:has(.wikilink) > .wikilink,
+  :is(.homepage, .all-semesters) > p:has(.wikilink) > strong {
+    flex-basis: calc(50% - 5px);
   }
 
   :is(.homepage, .all-semesters) > p .wikilink {
@@ -1130,8 +1141,12 @@ body.is-note-page .breadcrumbs {
   }
 
   :is(.homepage, .all-semesters) > p:has(.wikilink) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  :is(.homepage, .all-semesters) > p:has(.wikilink) > .wikilink,
+  :is(.homepage, .all-semesters) > p:has(.wikilink) > strong {
+    flex-basis: calc(33.333% - 8px);
   }
 
   :is(.homepage, .all-semesters) > p .wikilink {
