@@ -156,8 +156,7 @@
   }
 }
 
-body.is-homepage,
-body.all-semesters {
+body.is-homepage {
   --shell-width: var(--home-width);
 }
 
@@ -414,10 +413,6 @@ html.theme-transition *::after {
 
 body.is-note-page .breadcrumbs {
   max-width: var(--content-width);
-}
-
-body.all-semesters .breadcrumbs {
-  max-width: var(--home-width);
 }
 
 .breadcrumbs ol {
@@ -908,7 +903,7 @@ body.all-semesters .breadcrumbs {
   line-height: 1.2;
 }
 
-.homepage > :first-child {
+:is(.homepage, .all-semesters) > :first-child {
   margin-top: 0;
 }
 
@@ -924,7 +919,7 @@ body.all-semesters .breadcrumbs {
 }
 
 /* Subtitle directly after the hero heading */
-.homepage > h1:first-child + p {
+:is(.homepage, .all-semesters) > h1:first-child + p {
   max-width: 560px;
   margin: 5px 0 0;
   color: var(--txt-m);
@@ -935,7 +930,7 @@ body.all-semesters .breadcrumbs {
 }
 
 /* Divider (*** in markdown) */
-.homepage > hr {
+:is(.homepage, .all-semesters) > hr {
   width: min(405px, 100%);
   margin: 31px 0 31px;
   border: 0;
@@ -944,7 +939,7 @@ body.all-semesters .breadcrumbs {
 }
 
 /* "All Semesters" — Golos 700 / 32px */
-.homepage > h1 {
+:is(.homepage, .all-semesters) > h1 {
   margin: 0 0 10px;
   color: var(--txt-m);
   font-family: var(--font-body);
@@ -955,7 +950,7 @@ body.all-semesters .breadcrumbs {
 }
 
 /* "Year 1", "Year 2" — Golos 600 / 22px */
-.homepage > h2 {
+:is(.homepage, .all-semesters) > h2 {
   margin: 10px 0;
   margin-bottom: 10px;
   color: var(--txt-o);
@@ -966,11 +961,11 @@ body.all-semesters .breadcrumbs {
   letter-spacing: 0;
 }
 
-.homepage > h2 ~ h2 {
+:is(.homepage, .all-semesters) > h2 ~ h2 {
   margin-top: 18px;
 }
 
-.homepage > h3 {
+:is(.homepage, .all-semesters) > h3 {
   margin: 14px 0 6px;
   color: var(--txt-o);
   font-family: var(--font-body);
@@ -980,7 +975,7 @@ body.all-semesters .breadcrumbs {
   letter-spacing: 0;
 }
 
-.homepage > p {
+:is(.homepage, .all-semesters) > p {
   margin: 0;
   color: var(--txt-m);
   font-size: 16px;
@@ -988,18 +983,18 @@ body.all-semesters .breadcrumbs {
 }
 
 /* Semester cards come from ordinary [[wikilinks]] in one paragraph each. */
-.homepage > p:has(.wikilink) {
+:is(.homepage, .all-semesters) > p:has(.wikilink) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin: 0;
 }
 
-.homepage > p:has(.wikilink) br {
+:is(.homepage, .all-semesters) > p:has(.wikilink) br {
   display: none;
 }
 
-.homepage > p .wikilink {
+:is(.homepage, .all-semesters) > p .wikilink {
   position: relative;
   display: flex;
   align-items: center;
@@ -1024,7 +1019,7 @@ body.all-semesters .breadcrumbs {
   transition: var(--transition-card);
 }
 
-.homepage > p a.wikilink:hover {
+:is(.homepage, .all-semesters) > p a.wikilink:hover {
   z-index: 2;
   border-color: var(--color-red);
   color: var(--txt-n);
@@ -1032,18 +1027,18 @@ body.all-semesters .breadcrumbs {
   transform: scale(1.025);
 }
 
-.homepage > p .wikilink--missing {
+:is(.homepage, .all-semesters) > p .wikilink--missing {
   color: var(--txt-m);
   text-decoration: none;
   cursor: default;
 }
 
 /* Year 2 ongoing semester: **[[Semester 1]]** gets the ONGOING pill */
-.homepage > p strong {
+:is(.homepage, .all-semesters) > p strong {
   font-weight: 600;
 }
 
-.homepage > p strong > .wikilink {
+:is(.homepage, .all-semesters) > p strong > .wikilink {
   justify-content: flex-start;
   gap: 10px;
   border-color: var(--color-red);
@@ -1051,7 +1046,7 @@ body.all-semesters .breadcrumbs {
   padding: 8px 15px 8px 8px;
 }
 
-.homepage > p strong > .wikilink::before {
+:is(.homepage, .all-semesters) > p strong > .wikilink::before {
   content: "ONGOING";
   flex: 0 0 auto;
   display: inline-flex;
@@ -1077,26 +1072,26 @@ body.all-semesters .breadcrumbs {
     padding: 52px 40px 64px;
   }
 
-  .homepage > hr {
+  :is(.homepage, .all-semesters) > hr {
     width: 100%;
     margin: 32px 0;
   }
 
-  .homepage > p:has(.wikilink) {
+  :is(.homepage, .all-semesters) > p:has(.wikilink) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .homepage > p .wikilink {
+  :is(.homepage, .all-semesters) > p .wikilink {
     min-height: 48px;
     padding: 10px 12px 10px 17px;
   }
 
-  .homepage > p strong > .wikilink {
+  :is(.homepage, .all-semesters) > p strong > .wikilink {
     padding: 10px 17px 10px 10px;
   }
 
-  .homepage > p strong > .wikilink::before {
+  :is(.homepage, .all-semesters) > p strong > .wikilink::before {
     min-width: 88px;
     height: 26px;
   }
@@ -1122,24 +1117,24 @@ body.all-semesters .breadcrumbs {
     font-size: 36px;
   }
 
-  .homepage > h1 {
+  :is(.homepage, .all-semesters) > h1 {
     font-size: 34px;
   }
 
-  .homepage > h2 {
+  :is(.homepage, .all-semesters) > h2 {
     margin-top: 14px;
   }
 
-  .homepage > h2 ~ h2 {
+  :is(.homepage, .all-semesters) > h2 ~ h2 {
     margin-top: 26px;
   }
 
-  .homepage > p:has(.wikilink) {
+  :is(.homepage, .all-semesters) > p:has(.wikilink) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
-  .homepage > p .wikilink {
+  :is(.homepage, .all-semesters) > p .wikilink {
     padding-left: 18px;
   }
 
@@ -1158,11 +1153,11 @@ body.all-semesters .breadcrumbs {
   }
 
   .homepage:not(.all-semesters) > h1:first-child,
-  .homepage > h1 {
+  :is(.homepage, .all-semesters) > h1 {
     font-size: 28px;
   }
 
-  .homepage > h2 {
+  :is(.homepage, .all-semesters) > h2 {
     font-size: 20px;
   }
 
@@ -1175,16 +1170,16 @@ body.all-semesters .breadcrumbs {
     padding-top: 16px;
   }
 
-  .homepage > p .wikilink {
+  :is(.homepage, .all-semesters) > p .wikilink {
     padding-left: 12px;
     font-size: 15px;
   }
 
-  .homepage > p strong > .wikilink {
+  :is(.homepage, .all-semesters) > p strong > .wikilink {
     padding-left: 8px;
   }
 
-  .homepage > p strong > .wikilink::before {
+  :is(.homepage, .all-semesters) > p strong > .wikilink::before {
     min-width: 76px;
     padding-inline: 6px;
     font-size: 13px;
@@ -1206,11 +1201,11 @@ body.all-semesters .breadcrumbs {
     padding: 0;
   }
 
-  .homepage > p:has(.wikilink) {
+  :is(.homepage, .all-semesters) > p:has(.wikilink) {
     display: block;
   }
 
-  .homepage > p .wikilink {
+  :is(.homepage, .all-semesters) > p .wikilink {
     margin-bottom: 6px;
   }
 
