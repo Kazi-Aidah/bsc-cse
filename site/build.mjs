@@ -448,13 +448,10 @@ function resolveOngoingSemester(pages, folderDirs) {
   const clean = String(ongoing.target).trim().replace(/^\.?\//, "").replace(/\/+$/, "");
   const lower = clean.toLowerCase();
   const dirs = [...folderDirs];
-  let folderDir =
-    dirs.find((d) => d.toLowerCase() === lower) ||
-    dirs
-      .filter((d) => posix.basename(d).toLowerCase() === lower)
-      .sort((a, b) => a.split("/").length - b.split("/").length)[0];
+  let folderDir = dirs.find((d) => d.toLowerCase() === lower) || null;
 
-  // "Year 2 → Semester 1" means the 4th semester overall, stored as YEAR-2/Semester 4.
+  // Prefer the folder inside the section the ongoing link sits under:
+  // e.g. Year 2 → Semester 1 means the 4th semester overall (YEAR-2/Semester 4).
   if (!folderDir && ongoing.year) {
     const semMatch = clean.match(/^semester\s+(\d+)$/i);
     if (semMatch) {
@@ -470,6 +467,12 @@ function resolveOngoingSemester(pages, folderDirs) {
         if (folderDir) break;
       }
     }
+  }
+  if (!folderDir) {
+    folderDir =
+      dirs
+        .filter((d) => posix.basename(d).toLowerCase() === lower)
+        .sort((a, b) => a.split("/").length - b.split("/").length)[0] || null;
   }
   if (!folderDir) return null;
   return { ongoing, folderDir };
@@ -618,6 +621,13 @@ async function build() {
       if (isAllSemesters && !classes.includes("all-semesters")) {
         classes.push("all-semesters");
       }
+      const firstLine =
+        parsed.content
+          .split(/\r?\n/)
+          .find((line) => line.trim())
+          ?.trim() || "";
+      const startsWithOwnHeading =
+        firstLine.toLowerCase() === `# ${base}`.toLowerCase();
       const isRootIndex = relNoExt.toLowerCase() === HOMEPAGE_SLUG || relNoExt.toLowerCase() === "index";
       let outPath;
       if (isRootIndex) {
@@ -640,7 +650,7 @@ async function build() {
         body: parsed.content,
         outPath,
         classes,
-        autoHideTitle: isAllSemesters,
+        autoHideTitle: isAllSemesters || startsWithOwnHeading,
         isRootIndex,
       });
     } else {
